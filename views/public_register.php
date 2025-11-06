@@ -19,7 +19,7 @@
         
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #9e2a2f;
             color: #333;
             padding: 30px 15px;
             min-height: 100vh;
@@ -39,11 +39,13 @@
         
         /* Header */
         .registration-header {
-            background: #1a1a1a;
+            background: #801424;
+            
             color: white;
             padding: 40px 30px;
             text-align: center;
             position: relative;
+            height:170px;
             overflow: hidden;
         }
         
@@ -57,13 +59,38 @@
             background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(26, 26, 26, 0) 100%);
         }
         
-        .registration-header .logo-icon {
-            font-size: 50px;
+        /* .registration-header .logo-icon {
+            font-size: 30px;
             margin-bottom: 15px;
             color: #d4af37;
             position: relative;
             z-index: 1;
-        }
+        } */
+
+
+           /* Logo container - logo icon */
+.logo-icon {
+    position: absolute;
+    top: 50%;
+    left: 27px;
+    height:-3px; /* Adjust as necessary */
+    transform: translateY(-50%);
+    /* padding: 10px;  Add padding for space around the logo */
+    background: white;
+    border-radius: 80%; /* This makes the container circular */
+    display: flex;
+    justify-content: center; /* Centers the logo horizontally */
+    align-items: center; /* Centers the logo vertically */
+}
+
+/* Logo Size */
+.logo {
+    height: 150px;
+    width: 150px;
+    margin-bottom:-12px;
+    /* Add any other logo styles here */
+}
+
         
         .registration-header h1 {
             margin: 0 0 10px 0;
@@ -155,7 +182,7 @@
         }
         
         .form-section-header {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            background:#801424;
             color: white;
             padding: 15px 20px;
         }
@@ -381,7 +408,7 @@
         
         /* Submit Button */
         .btn-register {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #801424;
             color: white;
             padding: 16px 40px;
             font-size: 18px;
@@ -500,10 +527,12 @@
         <div class="registration-header">
             <div class="logo-icon">
                 <i class="fa fa-balance-scale"></i>
+                <img src="<?php echo base_url('modules/safelegalsolutions/uploads/SAFE LOGO - For water mark.png'); ?>" alt="Safe Legal Solutions Logo" class="logo" style="margin-top:10px;" >
             </div>
-            <h1>Student Registration</h1>
+            <div style="margin-left:70px;"><h1>Student Registration</h1>
             <p>Safe Legal Solutions - Professional Legal Education</p>
-        </div>
+</div>
+                    </div>
         
         <!-- Body -->
         <div class="registration-body">
@@ -580,7 +609,7 @@
                                            required
                                            max="<?php echo date('Y-m-d', strtotime('-18 years')); ?>"
                                            value="<?php echo set_value('date_of_birth'); ?>">
-                                    <small class="text-muted">You must be at least 18 years old</small>
+                                    <!-- <small class="text-muted">You must be at least 18 years old</small> -->
                                 </div>
                             </div>
                         </div>

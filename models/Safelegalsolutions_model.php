@@ -1254,7 +1254,7 @@ public function get_students_with_packages($where = [], $limit = null)
         $portal_url = site_url('authentication/login');
         
         // Prepare email content
-        $subject = 'Your Client Portal Login Credentials - ' . $company_name;
+        $subject = 'Payment Successful - Welcome to Safe Legal!' . $company_name;
         
         $message = '
         <!DOCTYPE html>
@@ -1264,11 +1264,11 @@ public function get_students_with_packages($where = [], $limit = null)
             <style>
                 body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
                 .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
+                .header { background-color: #801424; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
                 .content { background-color: #f9f9f9; padding: 30px; border: 1px solid #ddd; border-radius: 0 0 5px 5px; }
-                .credentials { background-color: #fff; padding: 20px; border-left: 4px solid #4CAF50; margin: 20px 0; }
-                .credentials strong { color: #4CAF50; }
-                .button { display: inline-block; padding: 12px 30px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+                .credentials { background-color: #fff; padding: 20px; border-left: 4px solid #801424; margin: 20px 0; }
+                .credentials strong { color: #801424; }
+                .button { display: inline-block; padding: 12px 30px; background-color: #801424; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }
                 .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 12px; }
                 .warning { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; }
             </style>
@@ -1276,21 +1276,17 @@ public function get_students_with_packages($where = [], $limit = null)
         <body>
             <div class="container">
                 <div class="header">
-                    <h1>Welcome to Safe Legal</h1>
+                    
                 </div>
                 
                 <div class="content">
-                    <h2>Hello ' . htmlspecialchars($student->student_name) . ',</h2>
+                    <h2>Dear  ' . htmlspecialchars($student->student_name) . ',</h2>
                     
-                    <p>Congratulations! Your registration and payment have been processed successfully. We have created a client portal account for you.</p>
+                    <p>Congratulations! Your payment has been successfully processed, and your registration with Safe Legal is now confirmed. </p>
+                    <br>
+
+                    <p>! Your student portal account has been created successfully.</p>
                     
-                    <p>You can now access your personal dashboard to:</p>
-                    <ul>
-                        <li>View your course details and progress</li>
-                        <li>Access important documents and resources</li>
-                        <li>Track your referral earnings</li>
-                        <li>Communicate with our support team</li>
-                    </ul>
                     
                     <div class="credentials">
                         <h3>Your Login Credentials:</h3>
@@ -1301,23 +1297,52 @@ public function get_students_with_packages($where = [], $limit = null)
                     </div>
                     
                     <div class="warning">
-                        <strong>⚠️ Security Notice:</strong> Please change your password after your first login for security purposes.
+                        <strong>⚠️ Important:</strong> Please change your password immediately after your first login..
                     </div>
-                    
+                    <div>
+                    <h1> <strong>  Your Student Portal Features: </strong></h1>
+                        <ul>
+                        <li>📋 Complete your documentation</li>
+                        <li>📚 Access your destination country handbook</li>
+                        <li>📅 Schedule your pre-travel briefing</li>
+                        <li>💬 Chat with your assigned coordinator</li>
+                        <li>📞 24/7 support access</li>
+                        <li>📊 Track your application status</li>
+                       </ul>
+                       <h3> <strong>Immediate Action Required: </strong></h3>
+
+                       <ol>
+                       <li>Log in to your portal</li>
+                       <li>Change your password</li>
+                       <li>Complete your student profile</li>
+                       <li>Review of the documentation checklist</li>
+                       <li>Upload required documents</li>
+                       </ol>
+
+                       <br>
+                       <h3><strong>Need Help? </strong>Our support team is ready to assist you:</h3>
+
+                       <ul>
+                       <li>Email: studenthelp@safelegal.org</li>
+                       <li>Contact# 9886181839/ 9731977228/ 6361619901</li>
+                       </ul>
+                       <br>
+                       <br>
+                       <p>  <h3> Were excited to be part of your international education journey!</h3></p>
+                       </br>
+                       </br>
+                       
+                       <p>Best regards,</p>
+                       <p>The Safe Legal Student Support Team</p>
+
+
+                   </div>
+
                     <center>
-                        <a href="' . $portal_url . '" class="button">Login to Your Portal</a>
+                        <a href="' . $portal_url . '" class="button" style="white;">Login to Your Portal</a>
                     </center>
                     
-                    <p style="margin-top: 30px;">If you have any questions or need assistance, please don\'t hesitate to contact us.</p>
-                    
-                
-                    <p><strong>Branch:</strong> ' . htmlspecialchars($student->branch_name) . '</p>
-                </div>
-                
-                <div class="footer">
-                    <p>This is an automated message. Please do not reply to this email.</p>
-                    <p>&copy; ' . date('Y') . ' ' . htmlspecialchars($company_name) . '. All rights reserved.</p>
-                </div>
+                 
             </div>
         </body>
         </html>
@@ -2434,7 +2459,7 @@ public function upload_student_document($student_id)
     // Prepare data for insertion with proper escaping
     $data = [
         'student_id' => (int)$student_id,
-        'file_name' => $file['name'],
+        'file_name' => $this->get_custom_file_name($file['name']),
         'file_data' => $file_data,
         'file_size' => (int)$file['size'],
         'file_type' => $file['type'] ?: NULL,
@@ -2475,6 +2500,28 @@ public function upload_student_document($student_id)
         return false;
     }
 }
+/**
+ * Get custom file name or use original
+ */
+private function get_custom_file_name($original_name)
+{
+    // Get custom file name from POST
+    $custom_name = $this->input->post('custom_file_name');
+    
+    // Get file extension from original
+    $ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+    
+    // If custom name provided, use it with the extension
+    if (!empty($custom_name) && trim($custom_name) != '') {
+        // Clean the custom name (remove special characters, spaces)
+        $clean_name = preg_replace('/[^a-zA-Z0-9_-]/', '_', trim($custom_name));
+        return $clean_name . '.' . $ext;
+    }
+    
+    // Otherwise use original name
+    return $original_name;
+}
+
 
 public function get_student_documents($student_id)
 {
@@ -2514,4 +2561,15 @@ public function verify_student_document($id, $staff_id)
     return $this->db->update(db_prefix() . 'sls_student_documents', $data, ['id' => $id]);
 }
 
+
+public function get_last_student_payment($student_id)
+{
+    return $this->db->select('payment_method, transaction_reference, payment_date, payment_notes')
+                    ->from('tblsls_payments')
+                    ->where('student_id', $student_id)
+                    ->order_by('payment_date', 'DESC')
+                    ->limit(1)
+                    ->get()
+                    ->row();
+}
 }

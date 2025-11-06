@@ -21,7 +21,7 @@
                         </div>
                         <hr class="hr-panel-heading" />
 
-                        <?php if (isset($student) && $student->is_locked == 1 && !is_admin()): ?>
+                        <?php if (isset($student) && $student->is_locked == 1 && !is_sls_manager_or_admin()): ?>
                             <div class="alert alert-warning">
                                 <i class="fa fa-lock"></i> 
                                 <strong>Profile Locked</strong>
@@ -39,18 +39,18 @@
                                         <i class="fa fa-user"></i> Basic Details
                                     </a>
                                 </li>
-                                <li class="<?php echo !isset($student) ? 'disabled' : ''; ?>">
-                                    <a href="#tab_contact" data-toggle="tab" aria-expanded="false" <?php echo !isset($student) ? 'onclick="return false;" style="cursor: not-allowed; opacity: 0.5;"' : ''; ?>>
+                                <li>
+                                    <a href="#tab_contact" data-toggle="tab" aria-expanded="false">
                                         <i class="fa fa-phone"></i> Contact Info
                                     </a>
                                 </li>
-                                <li class="<?php echo !isset($student) ? 'disabled' : ''; ?>">
-                                    <a href="#tab_destination" data-toggle="tab" aria-expanded="false" <?php echo !isset($student) ? 'onclick="return false;" style="cursor: not-allowed; opacity: 0.5;"' : ''; ?>>
+                                <li>
+                                    <a href="#tab_destination" data-toggle="tab" aria-expanded="false">
                                         <i class="fa fa-globe"></i> Destination
                                     </a>
                                 </li>
-                                <li class="<?php echo !isset($student) ? 'disabled' : ''; ?>">
-                                    <a href="#tab_payment" data-toggle="tab" aria-expanded="false" <?php echo !isset($student) ? 'onclick="return false;" style="cursor: not-allowed; opacity: 0.5;"' : ''; ?>>
+                                <li>
+                                    <a href="#tab_payment" data-toggle="tab" aria-expanded="false">
                                         <i class="fa fa-money"></i> Payment
                                     </a>
                                 </li>
@@ -90,7 +90,6 @@
                                         <i class="fa fa-handshake-o"></i> Referral
                                     </a>
                                 </li>
-                                
                                 <?php endif; ?>
                                 <li>
                                     <a href="#tab_documents" data-toggle="tab" aria-expanded="false">
@@ -108,7 +107,7 @@
                             <div class="tab-pane active" id="tab_basic">
                                 
                                 <!-- Branch Selection -->
-                                <?php if (is_admin()): ?>
+                                <?php if (is_sls_manager_or_admin()): ?>
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group">
@@ -187,7 +186,7 @@
                                                    class="form-control" required
                                                    max="<?php echo date('Y-m-d'); ?>"
                                                    value="<?php echo isset($student) ? $student->date_of_birth : ''; ?>">
-                                            <small class="text-muted">Candidate must be at least 18 years old</small>
+                                            <!-- <small class="text-muted">Candidate must be at least 18 years old</small> -->
                                         </div>
                                     </div>
                                 </div>
@@ -554,11 +553,12 @@
                                         <div class="form-group">
                                             <label for="payment_method" class="control-label">Payment Method</label>
                                             <select name="payment_method" id="payment_method" class="form-control">
-                                                <option value="cash">Cash</option>
-                                                <option value="bank_transfer">Bank Transfer</option>
-                                                <option value="upi">UPI</option>
-                                                <option value="card">Card</option>
-                                                <option value="other">Other</option>
+                                                <option value="cash" <?php echo (isset($student) && $student->payment_method == 'cash') ? 'selected' : ''; ?>>Cash</option>
+                                                <option value="online" <?php echo (isset($student) && $student->payment_method == 'online') ? 'selected' : ''; ?>>Online</option>
+                                                <option value="bank_transfer" <?php echo (isset($student) && $student->payment_method == 'bank_transfer') ? 'selected' : ''; ?>>Bank Transfer</option>
+                                                <option value="upi" <?php echo (isset($student) && $student->payment_method == 'upi') ? 'selected' : ''; ?>>UPI</option>
+                                                <option value="card" <?php echo (isset($student) && $student->payment_method == 'card') ? 'selected' : ''; ?>>Card</option>
+                                                <option value="other" <?php echo (isset($student) && $student->payment_method == 'other') ? 'selected' : ''; ?>>Other</option>
                                             </select>
                                         </div>
                                     </div>
@@ -1443,7 +1443,7 @@
                         </p>
                     </div>
                     <div class="col-md-4 text-right">
-                        <?php if (is_sls_manager_or_admin()): ?>
+                       
                             <button type="button" 
                                     class="btn btn-primary" 
                                     id="btn-open-document-modal"
@@ -1451,7 +1451,7 @@
                                     data-target="#documentUploadModal">
                                 <i class="fa fa-plus"></i> Upload New Document
                             </button>
-                        <?php endif; ?>
+                      
                     </div>
                 </div>
             </div>
@@ -1645,7 +1645,7 @@
 
                         <!-- Form Actions -->
                         <div class="form-group mtop20">
-                            <?php if (!isset($student) || $student->is_locked == 0 || is_admin()): ?>
+                            <?php if (!isset($student) || $student->is_locked == 0 || is_sls_manager_or_admin()): ?>
                                 <button type="submit" class="btn btn-primary btn-lg">
                                     <i class="fa fa-save"></i> 
                                     <?php echo isset($student) ? 'Update Candidate' : 'Save Candidate'; ?>
@@ -1656,7 +1656,7 @@
                                 <i class="fa fa-times"></i> Cancel
                             </a>
 
-                            <?php if (isset($student) && !is_admin()): ?>
+                            <?php if (isset($student) && !is_sls_manager_or_admin()): ?>
                                 <?php if ($student->profile_completion == 100 && $student->status == 'draft' && $student->is_locked == 0): ?>
                                     <a href="<?php echo admin_url('safelegalsolutions/submit_for_review/' . $student->id); ?>" 
                                        class="btn btn-success btn-lg pull-right"
@@ -1666,7 +1666,7 @@
                                 <?php endif; ?>
                             <?php endif; ?>
 
-                            <?php if (isset($student) && is_admin() && $student->status == 'pending_review'): ?>
+                            <?php if (isset($student) && is_sls_manager_or_admin() && $student->status == 'pending_review'): ?>
                                 <a href="<?php echo admin_url('safelegalsolutions/approve_student/' . $student->id); ?>" 
                                    class="btn btn-success btn-lg pull-right"
                                    onclick="return confirm('Are you sure you want to approve and lock this candidate profile?');">
@@ -1711,18 +1711,33 @@
                                 class="form-control selectpicker" 
                                 data-live-search="true" required>
                             <option value="">-- Select Type --</option>
-                            <option value="Academic Certificates">Academic Certificates</option>
+                            <option value="Statement of Purpose (SOP) ">Statement of Purpose (SOP) </option>
+                            <option value="Letters of Recommendation (LORs) ">Letters of Recommendation (LORs) </option>
+                            <option value="Curriculum Vitae (CV)/Resume">Curriculum Vitae (CV)/Resume</option>
+                            <option value="Academic Transcripts">Academic Transcripts </option>
+                            <option value="Degree Certificates ">Degree Certificates </option>
+                            <option value="English Language Test Scores">English Language Test Scores</option>
+                            <option value="Standardized Test Scores ">Standardized Test Scores </option>
+                            <option value="Research Proposal ">Research Proposal </option>
                             <option value="Passport">Passport</option>
+                            <option value="Publications/Research Papers ">Publications/Research Papers </option>
+                            <option value="Work Experience Letters">Work Experience Letters</option>
+                            <option value="Financial Documents">Financial Documents</option>
+                            <option value="Visa Application Forms ">Visa Application Forms </option>
+                            
+                            
                             <option value="Birth Certificate">Birth Certificate</option>
                             <option value="Aadhaar Card">Aadhaar Card</option>
                             <option value="PAN Card">PAN Card</option>
-                            <option value="Visa Documents">Visa Documents</option>
-                            <option value="Work Experience">Work Experience</option>
-                            <option value="Language Test">Language Test (IELTS/TOEFL)</option>
-                            <option value="Financial Documents">Financial Documents</option>
                             <option value="Medical Reports">Medical Reports</option>
                             <option value="Police Clearance">Police Clearance</option>
                             <option value="Offer Letter">Offer Letter</option>
+
+                            <option value="Internship certificates">Internship certificates(optoinal)</option>
+                            <option value="Extracurricular achievement certificates">Extracurricular achievement certificates(optional)</option>
+                            <option value="Awards and honors">Awards and honors(optional)</option>
+                            <option value="Gap year explanation (if applicable)">Gap year explanation (if applicable)</option>
+                            <option value="Additional language certificates (for non-English countries)">Additional language certificates (for non-English countries)(optional)</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
@@ -1747,6 +1762,27 @@
                         </div>
                     </div>
                     
+
+                   <!-- Custom File Name (CORRECTED) -->
+                    <div class="form-group">
+                        <label for="custom_file_name" class="control-label">
+                            <i class="fa fa-pencil"></i> Custom File Name (Optional)
+                        </label>
+                        <div class="input-group">
+                            <input type="text" 
+                                name="custom_file_name" 
+                                id="custom_file_name" 
+                                class="form-control" 
+                                placeholder="Enter custom name (e.g., Passport_Copy, SOP_Final)">
+                            <span class="input-group-addon" id="file-extension-display" style="min-width: 60px; font-weight: bold;">
+                                .pdf
+                            </span>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fa fa-info-circle"></i> Leave blank to use original file name. Extension changes automatically based on file selected.
+                        </small>
+                    </div>
+                                        
                     <!-- Notes -->
                     <div class="form-group">
                         <label for="description" class="control-label">Notes (Optional)</label>
@@ -1807,8 +1843,20 @@ $(function() {
             $('#legal_issues_details').val('');
         }
     });
-    
-    // ============================================
+ // ============================================
+// FILE EXTENSION AUTO-UPDATE
+// ============================================
+$('#document_file').on('change', function() {
+    var file = this.files[0];
+    if (file && file.name) {
+        var ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+        $('#file-extension-display').text(ext);
+    } else {
+        $('#file-extension-display').text('.pdf');
+    }
+});
+
+// ============================================
 // DOCUMENT UPLOAD FORM HANDLER
 // ============================================
 
@@ -1843,7 +1891,7 @@ $('#document-upload-form').on('submit', function(e) {
     
     // Upload via AJAX
     $.ajax({
-        url: admin_url + 'safelegalsolutions/upload_student_document/<?php echo $student->id; ?>',  // ✅ HAS student_id
+        url: admin_url + 'safelegalsolutions/upload_student_document/<?php echo $student->id; ?>',
         type: 'POST',
         data: formData,
         processData: false,
@@ -1917,6 +1965,8 @@ $('#documentUploadModal').on('hidden.bs.modal', function() {
     $('#document_type').selectpicker('refresh');
     $('#upload-progress').hide();
     $('.file-selected-label').hide();
+    $('#custom_file_name').val('');
+    $('#file-extension-display').text('.pdf');
 });
     // Trigger on page load if editing
     <?php if (isset($student)): ?>
@@ -2212,7 +2262,7 @@ function loadStudentDocuments() {
                     html += 'class="btn btn-xs btn-info" title="Download" target="_blank">';
                     html += '<i class="fa fa-download"></i></a> ';
                     
-                    <?php if (is_sls_manager_or_admin()): ?>
+                
                     // Verify button
                     if (doc.is_verified != 1) {
                         html += '<button type="button" onclick="verifyStudentDoc(' + doc.id + ')" ';
@@ -2224,7 +2274,7 @@ function loadStudentDocuments() {
                     html += '<button type="button" onclick="deleteStudentDoc(' + doc.id + ')" ';
                     html += 'class="btn btn-xs btn-danger" title="Delete">';
                     html += '<i class="fa fa-trash"></i></button>';
-                    <?php endif; ?>
+                  
                     
                     html += '</td>';
                     html += '</tr>';
@@ -2360,4 +2410,82 @@ $('a[href="#tab_documents"]').parent().hide();
 // ============================================
 // END DOCUMENT MANAGEMENT SECTION
 // ============================================
+
+
+// ============================================
+// AUTO-CALCULATE EXPECTED COMPLETION DATE
+// ============================================
+
+/**
+ * Calculates expected completion date based on start date and duration
+ * Duration should be in months (e.g., 6, 12, 24)
+ */
+function calculateExpectedCompletionDate() {
+    // Get field values
+    var startDate = $('#start_date').val();
+    var duration = $('#course_duration').val();
+    
+    // Debug log
+    console.log('Start Date:', startDate, 'Duration:', duration);
+    
+    // Validate inputs
+    if (!startDate || !duration) {
+        console.log('Missing start date or duration');
+        return;
+    }
+    
+    // Parse duration (extract number from string like "12 months" or "12")
+    var durationMonths = parseInt(duration);
+    
+    // Validate parsed duration
+    if (isNaN(durationMonths) || durationMonths <= 0) {
+        console.log('Invalid duration value:', duration);
+        return;
+    }
+    
+    // Create date object from start date
+    var startDateObj = new Date(startDate);
+    
+    // Validate date
+    if (isNaN(startDateObj.getTime())) {
+        console.log('Invalid start date:', startDate);
+        return;
+    }
+    
+    // Calculate completion date by adding months
+    var completionDate = new Date(startDateObj);
+    completionDate.setMonth(completionDate.getMonth() + durationMonths);
+    
+    // Format date as YYYY-MM-DD for date input
+    var year = completionDate.getFullYear();
+    var month = String(completionDate.getMonth() + 1).padStart(2, '0');
+    var day = String(completionDate.getDate()).padStart(2, '0');
+    var formattedDate = year + '-' + month + '-' + day;
+    
+    // Set the expected completion date
+    $('#expected_completion_date').val(formattedDate);
+    
+    console.log('Calculated Completion Date:', formattedDate);
+}
+
+// Attach event listeners when document is ready
+$(document).ready(function() {
+    
+    // Trigger calculation when start date changes
+    $('#start_date').on('change', function() {
+        console.log('Start date changed');
+        calculateExpectedCompletionDate();
+    });
+    
+    // Trigger calculation when duration changes
+    $('#course_duration').on('change keyup blur', function() {
+        console.log('Duration changed');
+        calculateExpectedCompletionDate();
+    });
+    
+    // Optional: Calculate on page load if both fields have values
+    if ($('#start_date').val() && $('#course_duration').val()) {
+        calculateExpectedCompletionDate();
+    }
+});
 </script>

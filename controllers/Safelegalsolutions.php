@@ -1067,186 +1067,191 @@ private function send_staff_credentials_email($email, $password, $firstname)
         set_alert('danger', 'Error adding candidate');
     }
         } else {
-    // ============================================================
-    // UPDATE EXISTING STUDENT
-    // ============================================================
-    
-    $old_student = $this->safelegalsolutions_model->get_student($id);
-    $old_payment_complete = $this->safelegalsolutions_model->is_payment_complete($id);
-    
-    // Extract payment fields before updating student
-    $payment_method = isset($data['payment_method']) ? $data['payment_method'] : 'cash';
-    $transaction_reference = isset($data['transaction_reference']) ? $data['transaction_reference'] : '';
-    $payment_date = isset($data['payment_date']) ? $data['payment_date'] : date('Y-m-d H:i:s');
-    $payment_notes = isset($data['payment_notes']) ? $data['payment_notes'] : '';
-    
-    // Get amount before removing fields
-    $amount_paid = isset($data['amount_paid']) ? floatval($data['amount_paid']) : 0;
-    $old_amount = floatval($old_student->amount_paid);
-    
-    // Remove payment fields from student update
-    unset($data['payment_method']);
-    unset($data['transaction_reference']);
-    unset($data['payment_date']);
-    unset($data['payment_notes']);
-    
-    // Calculate payment percentage
-    if (isset($data['amount_paid']) && isset($data['total_amount'])) {
-        $total_amount = floatval($data['total_amount']);
-        if ($total_amount > 0) {
-            $data['payment_percentage'] = ($amount_paid / $total_amount) * 100;
-        }
-    }
-    // Regenerate unique_id if passport_number changed
-    if (isset($data['passport_number']) && !empty($data['passport_number'])) {
+        // ============================================================
+        // UPDATE EXISTING STUDENT
+        // ============================================================
+        
         $old_student = $this->safelegalsolutions_model->get_student($id);
+        $old_payment_complete = $this->safelegalsolutions_model->is_payment_complete($id);
         
-        // Only regenerate if passport changed or unique_id doesn't exist
-        if (empty($old_student->unique_id) || $data['passport_number'] != $old_student->passport_number) {
-            $data['unique_id'] = $this->safelegalsolutions_model->generate_unique_id($data['passport_number']);
-        }
-    }
-    // Update student record
-    $success = $this->safelegalsolutions_model->update_student($id, $data);
-    
-    if ($success) {
-        // ============================================================
-        // CREATE PAYMENT RECORD (if new payment added)
-        // ============================================================
+        // Extract payment fields before updating student
+        $payment_method = isset($data['payment_method']) ? $data['payment_method'] : 'cash';
+        $transaction_reference = isset($data['transaction_reference']) ? $data['transaction_reference'] : '';
+        $payment_date = isset($data['payment_date']) ? $data['payment_date'] : date('Y-m-d H:i:s');
+        $payment_notes = isset($data['payment_notes']) ? $data['payment_notes'] : '';
         
-        if ($amount_paid > $old_amount) {
-            $new_payment_amount = $amount_paid - $old_amount;
-            
-            $payment_data = [
-                'student_id' => $id,
-                'payment_method' => $payment_method,
-                'amount' => $new_payment_amount,
-                'payment_date' => $payment_date,
-                'transaction_reference' => $transaction_reference,
-                'payment_notes' => $payment_notes,
-                'payment_status' => 'completed',
-                'created_by' => get_staff_user_id()
-            ];
-            
-            $payment_id = $this->safelegalsolutions_model->add_payment($payment_data);
-            
-            if ($payment_id) {
-                log_activity('Additional Payment Recorded [Student ID: ' . $id . ', Amount: ' . $new_payment_amount . ']');
+        // Get amount before removing fields
+        $amount_paid = isset($data['amount_paid']) ? floatval($data['amount_paid']) : 0;
+        $old_amount = floatval($old_student->amount_paid);
+        
+        // Remove payment fields from student update
+        unset($data['payment_method']);
+        unset($data['transaction_reference']);
+        unset($data['payment_date']);
+        unset($data['payment_notes']);
+        
+        // Calculate payment percentage
+        if (isset($data['amount_paid']) && isset($data['total_amount'])) {
+            $total_amount = floatval($data['total_amount']);
+            if ($total_amount > 0) {
+                $data['payment_percentage'] = ($amount_paid / $total_amount) * 100;
             }
         }
-        
-        // ============================================================
-        // CHECK IF PAYMENT JUST BECAME COMPLETE
-        // ============================================================
-        
-        $new_payment_complete = $this->safelegalsolutions_model->is_payment_complete($id);
-        
-        if (!$old_payment_complete && $new_payment_complete) {
+        // Regenerate unique_id if passport_number changed
+        if (isset($data['passport_number']) && !empty($data['passport_number'])) {
+            $old_student = $this->safelegalsolutions_model->get_student($id);
             
-            // Create enrollment
-            $enrollment_id = $this->safelegalsolutions_model->create_package_enrollment($id, [
-                'created_by' => get_staff_user_id()
-            ]);
-            
-            if ($enrollment_id) {
-                log_activity('Package Enrollment Created [Student ID: ' . $id . ', Enrollment ID: ' . $enrollment_id . ']');
+            // Only regenerate if passport changed or unique_id doesn't exist
+            if (empty($old_student->unique_id) || $data['passport_number'] != $old_student->passport_number) {
+                $data['unique_id'] = $this->safelegalsolutions_model->generate_unique_id($data['passport_number']);
             }
+        }
+        // Update student record
+        $success = $this->safelegalsolutions_model->update_student($id, $data);
+        
+        if ($success) {
+            // ============================================================
+            // CREATE PAYMENT RECORD (if new payment added)
+            // ============================================================
             
-            // Create client account if not exists
-            if (empty($old_student->client_id)) {
-                $client_result = $this->safelegalsolutions_model->create_client_account_for_student($id);
+            if ($amount_paid > $old_amount) {
+                $new_payment_amount = $amount_paid - $old_amount;
                 
-                if ($client_result['success']) {
-                    $invoice_result = $this->safelegalsolutions_model->create_student_invoice($id);
-            
-            if ($invoice_result['success'] && !$invoice_result['existing']) {
-                set_alert('success', 'Payment completed! Client created, credentials sent to ' . $old_student->email . '. Invoice #' . $invoice_result['invoice_number'] . ' created and marked as paid.');
-            } else {
-                set_alert('success', 'Payment completed! Client account created and credentials sent to ' . $old_student->email);
+                $payment_data = [
+                    'student_id' => $id,
+                    'payment_method' => $payment_method,
+                    'amount' => $new_payment_amount,
+                    'payment_date' => $payment_date,
+                    'transaction_reference' => $transaction_reference,
+                    'payment_notes' => $payment_notes,
+                    'payment_status' => 'completed',
+                    'created_by' => get_staff_user_id()
+                ];
+                
+                $payment_id = $this->safelegalsolutions_model->add_payment($payment_data);
+                
+                if ($payment_id) {
+                    log_activity('Additional Payment Recorded [Student ID: ' . $id . ', Amount: ' . $new_payment_amount . ']');
+                }
             }
-        
+            
+            // ============================================================
+            // CHECK IF PAYMENT JUST BECAME COMPLETE
+            // ============================================================
+            
+            $new_payment_complete = $this->safelegalsolutions_model->is_payment_complete($id);
+            
+            if (!$old_payment_complete && $new_payment_complete) {
+                
+                // Create enrollment
+                $enrollment_id = $this->safelegalsolutions_model->create_package_enrollment($id, [
+                    'created_by' => get_staff_user_id()
+                ]);
+                
+                if ($enrollment_id) {
+                    log_activity('Package Enrollment Created [Student ID: ' . $id . ', Enrollment ID: ' . $enrollment_id . ']');
+                }
+                
+                // Create client account if not exists
+                if (empty($old_student->client_id)) {
+                    $client_result = $this->safelegalsolutions_model->create_client_account_for_student($id);
+                    
+                    if ($client_result['success']) {
+                        $invoice_result = $this->safelegalsolutions_model->create_student_invoice($id);
+                
+                if ($invoice_result['success'] && !$invoice_result['existing']) {
+                    set_alert('success', 'Payment completed! Client created, credentials sent to ' . $old_student->email . '. Invoice #' . $invoice_result['invoice_number'] . ' created and marked as paid.');
                 } else {
-                    set_alert('warning', 'Payment completed but client account creation failed: ' . $client_result['message']);
+                    set_alert('success', 'Payment completed! Client account created and credentials sent to ' . $old_student->email);
+                }
+            
+                    } else {
+                        set_alert('warning', 'Payment completed but client account creation failed: ' . $client_result['message']);
+                    }
+                } else {
+                    $invoice_result = $this->safelegalsolutions_model->create_student_invoice($id);
+                    if ($invoice_result['success'] && !$invoice_result['existing']) {
+                set_alert('success', 'Candidate updated successfully. Payment complete! Invoice #' . $invoice_result['invoice_number'] . ' created.');
+            } else {
+                set_alert('success', 'Candidate updated successfully. Payment is now complete!');
+            }
+
                 }
             } else {
-                $invoice_result = $this->safelegalsolutions_model->create_student_invoice($id);
-                if ($invoice_result['success'] && !$invoice_result['existing']) {
-            set_alert('success', 'Candidate updated successfully. Payment complete! Invoice #' . $invoice_result['invoice_number'] . ' created.');
-        } else {
-            set_alert('success', 'Candidate updated successfully. Payment is now complete!');
-        }
-
+                set_alert('success', 'Candidate updated successfully');
             }
+            
+            redirect(admin_url('safelegalsolutions/students'));
         } else {
-            set_alert('success', 'Candidate updated successfully');
+            set_alert('danger', 'Error updating candidate');
+            redirect(admin_url('safelegalsolutions/student/' . $id));
         }
         
-        redirect(admin_url('safelegalsolutions/students'));
-    } else {
-        set_alert('danger', 'Error updating candidate');
-        redirect(admin_url('safelegalsolutions/student/' . $id));
-    }
-       
-                if ($success) {
-                    set_alert('success', 'Candidate updated successfully');
-                    
-                    $new_payment_complete = $this->safelegalsolutions_model->is_payment_complete($id);
-                    
-                    if (!$old_payment_complete && $new_payment_complete) {
-                        if (empty($old_student->client_id)) {
-                            $client_result = $this->safelegalsolutions_model->create_client_account_for_student($id);
-                            
-                            if ($client_result['success']) {
-                               $invoice_result = $this->safelegalsolutions_model->create_student_invoice($id);
-            
-            if ($invoice_result['success'] && !$invoice_result['existing']) {
-                set_alert('success', 'Payment completed! Client created, credentials sent to ' . $old_student->email . '. Invoice #' . $invoice_result['invoice_number'] . ' created.');
-            } else {
-                set_alert('success', 'Payment completed! Client account created and credentials sent to ' . $old_student->email);
-            }
-                            } else {
-                                set_alert('warning', 'Payment completed but client account creation failed: ' . $client_result['message']);
+                    if ($success) {
+                        set_alert('success', 'Candidate updated successfully');
+                        
+                        $new_payment_complete = $this->safelegalsolutions_model->is_payment_complete($id);
+                        
+                        if (!$old_payment_complete && $new_payment_complete) {
+                            if (empty($old_student->client_id)) {
+                                $client_result = $this->safelegalsolutions_model->create_client_account_for_student($id);
+                                
+                                if ($client_result['success']) {
+                                $invoice_result = $this->safelegalsolutions_model->create_student_invoice($id);
+                
+                if ($invoice_result['success'] && !$invoice_result['existing']) {
+                    set_alert('success', 'Payment completed! Client created, credentials sent to ' . $old_student->email . '. Invoice #' . $invoice_result['invoice_number'] . ' created.');
+                } else {
+                    set_alert('success', 'Payment completed! Client account created and credentials sent to ' . $old_student->email);
+                }
+                                } else {
+                                    set_alert('warning', 'Payment completed but client account creation failed: ' . $client_result['message']);
+                                }
                             }
                         }
+                        
+                        redirect(admin_url('safelegalsolutions/students'));
+                    } else {
+                        set_alert('danger', 'Error updating candidate');
                     }
-                    
-                    redirect(admin_url('safelegalsolutions/students'));
-                } else {
-                    set_alert('danger', 'Error updating candidate');
                 }
             }
-        }
-        
-        if ($id != '') {
-            $data['student'] = $this->safelegalsolutions_model->get_student($id);
-            if (!$data['student']) {
-                show_404();
-            }
             
-            if (!is_sls_manager_or_admin() && $data['student']->nodal_partner_manager_id != $staff_id) {
-                access_denied('safelegalsolutions');
+            if ($id != '') {
+                $data['student'] = $this->safelegalsolutions_model->get_student($id);
+                if (!$data['student']) {
+                    show_404();
+                }
+                $last_payment = $this->safelegalsolutions_model->get_last_student_payment($id);
+                if ($last_payment) {
+                    $data['student']->payment_method = $last_payment->payment_method;
+                    $data['student']->transaction_reference = $last_payment->transaction_reference;
+                }
+                
+                if (!is_sls_manager_or_admin() && $data['student']->nodal_partner_manager_id != $staff_id) {
+                    access_denied('safelegalsolutions');
+                }
             }
-        }
 
-        if (is_sls_manager_or_admin()) {
-            $data['branches'] = $this->safelegalsolutions_model->get_all_branches_simple();
-            $data['default_branch'] = $this->safelegalsolutions_model->get_default_branch();
-        } else {
-            $branch = $this->safelegalsolutions_model->get_branch_by_manager($staff_id);
-            
-            if (!$branch) {
-                set_alert('danger', 'You do not have a branch assigned. Please contact administrator.');
-                redirect(admin_url('safelegalsolutions/students'));
-                return;
+            if (is_sls_manager_or_admin()) {
+                $data['branches'] = $this->safelegalsolutions_model->get_all_branches_simple();
+                $data['default_branch'] = $this->safelegalsolutions_model->get_default_branch();
+            } else {
+                $branch = $this->safelegalsolutions_model->get_branch_by_manager($staff_id);
+                
+                if (!$branch) {
+                    set_alert('danger', 'You do not have a branch assigned. Please contact administrator.');
+                    redirect(admin_url('safelegalsolutions/students'));
+                    return;
+                }
+                
+                $data['branches'] = [$branch];
             }
+                
+            $data['title'] = $id == '' ? 'Add Candidate' : 'Edit Candidate';
             
-            $data['branches'] = [$branch];
+            $this->load->view('student_form', $data);
         }
-            
-        $data['title'] = $id == '' ? 'Add Candidate' : 'Edit Candidate';
-        
-        $this->load->view('student_form', $data);
-    }
 
     public function success()
     {
@@ -1842,9 +1847,7 @@ public function delete_change_request($request_id)
 // documents
 public function upload_document($branch_id = '')
 {
-    if (!has_permission('safelegalsolutions', '', 'create')) {
-        access_denied('safelegalsolutions');
-    }
+
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Handle file upload directly to database
@@ -2003,14 +2006,8 @@ public function upload_student_document($student_id)
     // Set JSON header immediately
     header('Content-Type: application/json');
     
-    // Check permission
-    if (!is_sls_manager_or_admin()) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Access denied'
-        ]);
-        return;
-    }
+
+  
     
     // Validate student_id
     if (empty($student_id) || !is_numeric($student_id)) {

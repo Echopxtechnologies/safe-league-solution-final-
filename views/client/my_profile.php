@@ -603,7 +603,7 @@
                 <h4 class="bold section-title"><i class="fa fa-plane"></i> Study Destination & Course Details</h4>
                 <hr class="section-divider">
                 
-                <div class="row">
+                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label>Destination Country <span class="text-danger">*</span></label>
@@ -618,7 +618,11 @@
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                    </div>
+                    </div> 
+
+
+                   
+
                     
                     <div class="col-md-6">
                         <div class="form-group">
